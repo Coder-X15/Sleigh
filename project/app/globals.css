@@ -1,0 +1,48 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 0 0% 99%;
+  --foreground: 0 60% 12%;
+  --card: 0 0% 100%;
+  --card-foreground: 0 60% 12%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 0 60% 12%;
+  --primary: 355 75% 42%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 150 45% 30%;
+  --secondary-foreground: 0 0% 100%;
+  --muted: 0 0% 95%;
+  --muted-foreground: 0 0% 40%;
+  --accent: 145 60% 35%;
+  --accent-foreground: 0 0% 100%;
+  --destructive: 0 84% 45%;
+  --destructive-foreground: 0 0% 98%;
+  --success: 145 60% 35%;
+  --warning: 38 92% 50%;
+  --border: 0 0% 89%;
+  --input: 0 0% 89%;
+  --ring: 355 75% 42%;
+  --radius: 0.5rem;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  h1, h2, h3, h4 {
+    @apply tracking-tight;
+  }
+}
+
+@layer utilities {
+  .sleigh-pattern {
+    background-color: #faf5f5;
+    background-image: radial-gradient(circle, rgba(178, 34, 52, 0.07) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+}
