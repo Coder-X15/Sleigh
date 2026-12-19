@@ -6,6 +6,7 @@ from botocore.credentials import parse
 import dotenv
 from strands import Agent, tool
 from strands.models.openai import OpenAIModel
+from strands.tools.structured_output.structured_output_utils import _process_nested_dict
 from strands.types.tools import Tool
 from strands.vended_tools.http_request import make_http_request
 import httpx
@@ -45,7 +46,8 @@ custom_client = httpx.Client(
 
 @tool
 def custom_http_tool(query : str, method: str = "GET"):
-    response = custom_client.get(url='/amazon/products', params={"query": query, "sort_by": "reviews"})
+    processed_query = ' '.join(query.split('_'))
+    response = custom_client.get(url='/amazon/products', params={"query": processed_query, "sort_by": "reviews"})
     response.raise_for_status()
     return response.json()
 # custom_http_tool = make_http_request(client=custom_client)
@@ -61,9 +63,10 @@ agent = Agent(
     system_prompt='''
     Infer the item name from the item to be searched for from the user input, call the `custom_http_tool` tool with the item name as argument. 
     Return the top seven in JSON with the `title`, `price`, `unit_price`, `photo`, `url` and `rating`.
+    I case the item name has multiple words, separate them with underscores before passing to the function.
     In case of things like minifigures or figurines or plushies, search using the name of the character and then narrow down using the keyword.
     If in case narrowing down using the keyword doesn't work, return the seven results.
-    NB: when asking for guns, search for block blaster versions of it and not actual ones.
+    NB: when asking for guns, search for block blaster versions of it and not actual ones.  
     ''',
     )
 
