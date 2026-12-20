@@ -152,7 +152,7 @@ def _extract_price(root: Tag | BeautifulSoup) -> str | None:
         price_el = root.select_one("#corePrice_feature_div span.a-offscreen")
     if not price_el:
         for cand in root.select("span.a-offscreen"):
-            parent_classes = " ".join(cand.parent.get("class", [])) if cand.parent else ""
+            parent_classes = " ".join(cand.parent.get("class", [])) if cand.parent else "" #type: ignore
             if "a-text-price" in parent_classes:
                 continue
             price_el = cand

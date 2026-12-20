@@ -14,7 +14,11 @@ export async function GET(req: NextRequest) {
   try {
     const url = new URL(base);
     url.searchParams.set('query', query);
-    const res = await fetch(url, { cache: 'no-store' });
+    const res = await fetch(url, 
+      { cache: 'no-store' },
+      signal: AbortSignal.timeout(300000), // Timeout after 5 seconds
+      next: { revalidate: 3600 },
+      );
     if (!res.ok) {
       return NextResponse.json({ error: `Suggest system returned ${res.status}` }, { status: 502 });
     }

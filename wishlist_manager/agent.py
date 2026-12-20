@@ -1,18 +1,9 @@
 #! /usr/bin/env python3
-# model being used (model ID): google.gemma-4-31b
-from decimal import MAX_EMAX
+# model being used (model ID): cohere-command-a-03-2025
 import os
-from types import MethodType
-from botocore.credentials import parse
 import dotenv
-from requests import Response
 from strands import Agent, tool
-from strands._context_manager.context_manager import _AUTO_SUMMARIZE_UTILIZATION
 from strands.models.openai import OpenAIModel
-from strands.tools.structured_output.structured_output_utils import _process_nested_dict
-from strands.types.tools import Tool
-from strands.vended_tools.http_request import make_http_request
-import httpx
 import re
 import json
 from fastapi import FastAPI
@@ -43,12 +34,6 @@ def parse_llm_json(response_text: str):
     
     return json.loads(clean_str)
 
-custom_client = httpx.Client(
-    base_url="https://apidirect.io/v1",
-    headers={"X-API-Key": os.environ["APIDIRECT_API_KEY"]},
-    timeout=15.0,
-)
-
 @tool
 def custom_http_tool(query : str, method: str = "GET"):
     processed_query = ' '.join(query.split('_'))
@@ -75,7 +60,7 @@ agent = Agent(
     model=llm, 
     tools=[custom_http_tool],
     system_prompt='''
-    Infer the item name from the item to be searched for from the user input, call the `custom_http_tool` tool with the item name as argument. 
+    Infer the item (or genre of items) to serch for from the user input, call the `custom_http_tool` tool with the item name as argument. 
     Return the top three in JSON with the `title`, `price`, `photo`, `url` and `rating`.
     In case the item name has multiple words, separate them with underscores before passing to the function.
     In case of things like minifigures or figurines or plushies, search using the name of the character and then narrow down using the keyword.
