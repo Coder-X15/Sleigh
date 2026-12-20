@@ -7,7 +7,7 @@ import './globals.css';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: 'Sleighhvery',
+  title: 'Sleighh',
   description: 'Santa and elf portal for taking, sourcing and delivering children\'s wishlists.',
 };
 

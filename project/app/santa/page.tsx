@@ -17,7 +17,7 @@ export default function SantaPage() {
 
   useEffect(() => {
     if (redirecting) {
-      router.replace(profile?.role === 'elf' ? '/elf' : '/login');
+      router.replace(profile?.role === 'elf' || profile?.role === 'delivery' ? '/elf' : '/login');
     }
   }, [redirecting, profile, router]);
 
@@ -35,7 +35,7 @@ export default function SantaPage() {
         <div className="mx-auto max-w-5xl px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Snowflake className="h-5 w-5" />
-            <span className="text-lg font-bold">Sleighhvery</span>
+            <span className="text-lg font-bold">Sleighh</span>
             <span className="hidden sm:inline text-sm opacity-80">· Santa Workshop</span>
           </div>
           <div className="flex items-center gap-3">

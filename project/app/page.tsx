@@ -21,11 +21,11 @@ export default function HomePage() {
     <main className="sleigh-pattern min-h-screen flex flex-col items-center justify-center px-6 py-16 text-center">
       <div className="flex items-center gap-3 text-primary">
         <Snowflake className="h-10 w-10" />
-        <h1 className="text-5xl md:text-6xl font-extrabold">Sleighhvery</h1>
+        <h1 className="text-5xl md:text-6xl font-extrabold">Sleighh</h1>
       </div>
       <p className="mt-6 max-w-xl text-lg text-muted-foreground leading-relaxed">
-        The North Pole&apos;s delivery desk. Santas take wishlists from the children;
-        the elves source, buy and pack every gift for Christmas Eve.
+        The North Pole&apos;s delivery desk. Santas take wishlists, elves source and pack gifts,
+        and delivery elves confirm each wishlist reaches its destination.
       </p>
       <div className="mt-10 flex flex-col sm:flex-row gap-4">
         <Link href="/login">
@@ -36,7 +36,7 @@ export default function HomePage() {
         </Link>
       </div>
       <p className="mt-12 text-sm text-muted-foreground">
-        One login for everyone. Your dashboard opens by role: Santa Workshop or Elf Workbench.
+        One login for everyone. Your dashboard opens by role: Santa Workshop, Elf Workbench, or Delivery Workbench.
       </p>
     </main>
   );

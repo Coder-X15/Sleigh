@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Loader2, LogOut, Package, Snowflake } from 'lucide-react';
 import { useAuth } from '@/components/auth-provider';
 import { Button } from '@/components/ui/button';
+import { DeliveryDashboard } from '@/components/delivery-dashboard';
 import { ElfDashboard } from '@/components/elf-dashboard';
 
 export default function ElfPage() {
@@ -12,7 +13,7 @@ export default function ElfPage() {
   const router = useRouter();
 
   const redirecting =
-    !loading && (!session || !profile || profile.role !== 'elf');
+    !loading && (!session || !profile || (profile.role !== 'elf' && profile.role !== 'delivery'));
 
   useEffect(() => {
     if (redirecting) {
@@ -34,8 +35,10 @@ export default function ElfPage() {
         <div className="mx-auto max-w-6xl px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Snowflake className="h-5 w-5" />
-            <span className="text-lg font-bold">Sleighhvery</span>
-            <span className="hidden sm:inline text-sm opacity-80">· Elf Workbench</span>
+            <span className="text-lg font-bold">Sleighh</span>
+            <span className="hidden sm:inline text-sm opacity-80">
+              · {profile.role === 'delivery' ? 'Delivery Elf Workbench' : 'Elf Workbench'}
+            </span>
           </div>
           <div className="flex items-center gap-3">
             <span className="text-sm opacity-90">{profile.display_name}</span>
@@ -46,10 +49,11 @@ export default function ElfPage() {
         </div>
       </header>
       <div className="mx-auto max-w-6xl px-4 py-8">
-        <ElfDashboard />
+        {profile.role === 'delivery' ? <DeliveryDashboard /> : <ElfDashboard />}
       </div>
       <footer className="pb-6 text-center text-xs text-muted-foreground flex items-center justify-center gap-1">
-        <Package className="h-3 w-3" /> Busy elves make happy children — Christmas Eve is coming
+        <Package className="h-3 w-3" />
+        {profile.role === 'delivery' ? 'Every delivery brings a little Christmas magic' : 'Busy elves make happy children — Christmas Eve is coming'}
       </footer>
     </main>
   );

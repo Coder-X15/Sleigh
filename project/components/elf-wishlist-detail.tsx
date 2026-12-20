@@ -2,13 +2,12 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, CheckCircle2, Loader2, Plus, RefreshCw, Search, Sparkles, Star, Trash2, Wand2 } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Loader2, PackageCheck, Plus, RefreshCw, Search, Sparkles, Star, Trash2, Wand2 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import type { Order, Wishlist, WishlistItem } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 
 export const STATUS_LABELS: Record<Wishlist['status'], { label: string; className: string }> = {
@@ -18,7 +17,24 @@ export const STATUS_LABELS: Record<Wishlist['status'], { label: string; classNam
   delivered: { label: 'Delivered', className: 'bg-emerald-600/10 text-emerald-700' },
 };
 
-const ORDER_STATUSES: Order['status'][] = ['requested', 'approved', 'purchased', 'packed'];
+const NEXT_ORDER_STATUS: Partial<Record<Order['status'], Order['status']>> = {
+  requested: 'approved',
+  approved: 'purchased',
+  purchased: 'packed',
+};
+
+const ORDER_STATUS_LABELS: Record<Order['status'], string> = {
+  requested: 'Requested',
+  approved: 'Approved',
+  purchased: 'Purchased',
+  packed: 'Packed',
+};
+
+const NEXT_ORDER_ACTIONS: Partial<Record<Order['status'], string>> = {
+  requested: 'Approve order',
+  approved: 'Mark purchased',
+  purchased: 'Mark packed',
+};
 
 // Shape returned by the suggest system (unit_price is intentionally ignored).
 interface SuggestedProduct {
@@ -58,7 +74,6 @@ interface ElfWishlistDetailProps {
   wishlist: Wishlist;
   orders: Order[];
   onOrdersChange: (updater: (prev: Order[]) => Order[]) => void;
-  onWishlistStatus: (wishlist: Wishlist, status: Wishlist['status']) => void;
   onBack: () => void;
 }
 
@@ -66,7 +81,6 @@ export function ElfWishlistDetail({
   wishlist,
   orders,
   onOrdersChange,
-  onWishlistStatus,
   onBack,
 }: ElfWishlistDetailProps) {
   const { toast } = useToast();
@@ -87,6 +101,7 @@ export function ElfWishlistDetail({
   const [loadState, setLoadState] = useState<Record<string, LoadState>>({});
   const controllers = useRef<Record<string, AbortController>>({});
   const [findingAll, setFindingAll] = useState(false);
+  const [updatingOrderId, setUpdatingOrderId] = useState<string | null>(null);
 
   // Cancel any in-flight requests when leaving the page.
   useEffect(() => {
@@ -151,7 +166,9 @@ export function ElfWishlistDetail({
   };
 
   const updateOrderStatus = async (order: Order, status: Order['status']) => {
+    setUpdatingOrderId(order.id);
     const { error } = await supabase.from('orders').update({ status }).eq('id', order.id);
+    setUpdatingOrderId(null);
     if (error) {
       toast({ title: 'Could not update order', description: error.message, variant: 'destructive' });
       return;
@@ -181,22 +198,9 @@ export function ElfWishlistDetail({
               <CardTitle className="text-2xl">Wishlist for {wishlist.child_name}</CardTitle>
               <CardDescription>Deliver to: {wishlist.address}</CardDescription>
             </div>
-            <div className="flex items-center gap-2">
-              <Badge variant="secondary" className={STATUS_LABELS[wishlist.status].className}>
-                {STATUS_LABELS[wishlist.status].label}
-              </Badge>
-              <Select
-                value={wishlist.status}
-                onValueChange={(v) => onWishlistStatus(wishlist, v as Wishlist['status'])}
-              >
-                <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {(Object.keys(STATUS_LABELS) as Wishlist['status'][]).map((s) => (
-                    <SelectItem key={s} value={s}>{STATUS_LABELS[s].label}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+            <Badge variant="secondary" className={STATUS_LABELS[wishlist.status].className}>
+              {STATUS_LABELS[wishlist.status].label}
+            </Badge>
           </div>
         </CardHeader>
         <CardContent>
@@ -295,7 +299,7 @@ export function ElfWishlistDetail({
                       </a>
                       <div className="flex justify-end border-t p-2">
                         <Button size="sm" variant="secondary" onClick={() => addOrder(p)}>
-                          <Plus className="h-4 w-4" /> Add
+                          <Plus className="h-4 w-4" /> Order
                         </Button>
                       </div>
                     </div>
@@ -325,15 +329,25 @@ export function ElfWishlistDetail({
                     <p className="font-medium truncate">{o.item_name}</p>
                     <p className="text-xs text-muted-foreground">${o.price.toFixed(2)} · qty {o.quantity}</p>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Select value={o.status} onValueChange={(v) => updateOrderStatus(o, v as Order['status'])}>
-                      <SelectTrigger className="w-36 h-8 text-xs"><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        {ORDER_STATUSES.map((s) => (
-                          <SelectItem key={s} value={s} className="text-xs">{s}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge variant="outline">{ORDER_STATUS_LABELS[o.status]}</Badge>
+                    {NEXT_ORDER_STATUS[o.status] && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={updatingOrderId === o.id}
+                        onClick={() => updateOrderStatus(o, NEXT_ORDER_STATUS[o.status]!)}
+                      >
+                        {updatingOrderId === o.id ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : o.status === 'purchased' ? (
+                          <PackageCheck className="h-4 w-4" />
+                        ) : (
+                          <CheckCircle2 className="h-4 w-4" />
+                        )}
+                        {NEXT_ORDER_ACTIONS[o.status]}
+                      </Button>
+                    )}
                     {o.status === 'packed' && <CheckCircle2 className="h-4 w-4 text-secondary" />}
                     <Button variant="ghost" size="icon" onClick={() => removeOrder(o.id)} aria-label="Remove order">
                       <Trash2 className="h-4 w-4 text-muted-foreground" />

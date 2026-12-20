@@ -7,11 +7,9 @@ import type { Order, Wishlist } from '@/lib/types';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { useToast } from '@/hooks/use-toast';
 import { STATUS_LABELS, ElfWishlistDetail } from '@/components/elf-wishlist-detail';
 
 export function ElfDashboard() {
-  const { toast } = useToast();
   const [loading, setLoading] = useState(true);
   const [wishlists, setWishlists] = useState<Wishlist[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
@@ -33,15 +31,6 @@ export function ElfDashboard() {
 
   const selected = wishlists.find((w) => w.id === selectedId) ?? null;
 
-  const setWishlistStatus = async (wishlist: Wishlist, status: Wishlist['status']) => {
-    const { error } = await supabase.from('wishlists').update({ status }).eq('id', wishlist.id);
-    if (error) {
-      toast({ title: 'Could not update status', description: error.message, variant: 'destructive' });
-      return;
-    }
-    setWishlists((prev) => prev.map((w) => (w.id === wishlist.id ? { ...w, status } : w)));
-  };
-
   if (loading) {
     return (
       <div className="flex justify-center py-20">
@@ -56,7 +45,6 @@ export function ElfDashboard() {
         wishlist={selected}
         orders={orders}
         onOrdersChange={setOrders}
-        onWishlistStatus={setWishlistStatus}
         onBack={() => setSelectedId(null)}
       />
     );

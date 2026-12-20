@@ -1,5 +1,5 @@
 /*
-# Sleighhvery core schema: profiles, wishlists, wishlist items, orders
+# Sleighh core schema: profiles, wishlists, wishlist items, orders
 
 1. New Tables
 - `profiles`

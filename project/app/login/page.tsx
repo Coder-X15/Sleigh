@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
 import Link from 'next/link';
-import { Snowflake, Gift, Package, Loader2 } from 'lucide-react';
+import { Snowflake, Gift, Package, Truck, Loader2 } from 'lucide-react';
 import { useAuth } from '@/components/auth-provider';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -51,11 +51,11 @@ function LoginForm() {
         <CardHeader className="text-center">
           <div className="flex items-center justify-center gap-2 text-primary mb-2">
             <Snowflake className="h-6 w-6" />
-            <span className="text-2xl font-extrabold">Sleighhvery</span>
+            <span className="text-2xl font-extrabold">Sleighh</span>
           </div>
           <CardTitle>{mode === 'signin' ? 'Sign in' : 'Join the team'}</CardTitle>
           <CardDescription>
-            One login for Santas and elves alike. Your dashboard opens by role.
+            One login for the North Pole team. Your dashboard opens by role.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -96,32 +96,39 @@ function LoginForm() {
               />
             </div>
             {mode === 'signup' && (
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-3 gap-2">
                 <button
                   type="button"
                   onClick={() => setRole('santa')}
-                  className={`flex flex-col items-center gap-2 rounded-lg border-2 p-4 transition-colors ${
-                    role === 'santa'
-                      ? 'border-primary bg-primary/5'
-                      : 'border-border hover:border-primary/40'
+                  className={`flex flex-col items-center gap-2 rounded-lg border-2 p-3 text-center transition-colors ${
+                    role === 'santa' ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/40'
                   }`}
                 >
                   <Gift className={`h-6 w-6 ${role === 'santa' ? 'text-primary' : 'text-muted-foreground'}`} />
                   <span className="font-medium">Santa</span>
-                  <span className="text-xs text-muted-foreground">Take kids&apos; wishlists</span>
+                  <span className="text-xs text-muted-foreground">Take wishlists</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setRole('elf')}
-                  className={`flex flex-col items-center gap-2 rounded-lg border-2 p-4 transition-colors ${
-                    role === 'elf'
-                      ? 'border-secondary bg-secondary/5'
-                      : 'border-border hover:border-secondary/40'
+                  className={`flex flex-col items-center gap-2 rounded-lg border-2 p-3 text-center transition-colors ${
+                    role === 'elf' ? 'border-secondary bg-secondary/5' : 'border-border hover:border-secondary/40'
                   }`}
                 >
                   <Package className={`h-6 w-6 ${role === 'elf' ? 'text-secondary' : 'text-muted-foreground'}`} />
                   <span className="font-medium">Elf</span>
-                  <span className="text-xs text-muted-foreground">Source, buy and pack gifts</span>
+                  <span className="text-xs text-muted-foreground">Source &amp; pack gifts</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRole('delivery')}
+                  className={`flex flex-col items-center gap-2 rounded-lg border-2 p-3 text-center transition-colors ${
+                    role === 'delivery' ? 'border-secondary bg-secondary/5' : 'border-border hover:border-secondary/40'
+                  }`}
+                >
+                  <Truck className={`h-6 w-6 ${role === 'delivery' ? 'text-secondary' : 'text-muted-foreground'}`} />
+                  <span className="font-medium">Delivery Elf</span>
+                  <span className="text-xs text-muted-foreground">Confirm delivery</span>
                 </button>
               </div>
             )}
