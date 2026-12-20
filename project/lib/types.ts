@@ -7,7 +7,7 @@ export interface Profile {
   created_at: string;
 }
 
-export type WishlistStatus = 'submitted' | 'sourcing' | 'packed' | 'delivered';
+export type WishlistStatus = 'submitted' | 'sourcing' | 'packed' | 'enlisted' | 'delivered';
 
 export interface WishlistItem {
   id: string;
