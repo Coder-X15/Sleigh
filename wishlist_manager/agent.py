@@ -54,7 +54,7 @@ def custom_http_tool(query : str, method: str = "GET"):
 llm = OpenAIModel(
     client_args={"api_key": os.environ["COHERE_API_KEY"], "base_url": "https://api.cohere.ai/compatibility/v1"},
     model_id="command-a-03-2025",
-    params={"stream_options": None, "stream" : False},
+    params={"stream_options": None},
 )
 agent = Agent(
     model=llm, 
