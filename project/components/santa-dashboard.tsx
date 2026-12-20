@@ -16,6 +16,7 @@ const STATUS_LABELS: Record<Wishlist['status'], { label: string; className: stri
   submitted: { label: 'Submitted', className: 'bg-primary/10 text-primary' },
   sourcing: { label: 'Elves sourcing', className: 'bg-warning/15 text-yellow-700' },
   packed: { label: 'Packed', className: 'bg-secondary/10 text-secondary' },
+  enlisted: { label: 'Enlisted', className: 'bg-blue-400/10 text-primary' },
   delivered: { label: 'Delivered', className: 'bg-emerald-600/10 text-emerald-700' },
 };
 
