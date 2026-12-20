@@ -22,6 +22,7 @@ export function DeliveryDashboard() {
     const { data, error } = await supabase
       .from('wishlists')
       .select('id, child_name, address, status, created_at')
+      .eq('status', 'enlisted')
       .order('created_at', { ascending: false });
 
     if (error) {
