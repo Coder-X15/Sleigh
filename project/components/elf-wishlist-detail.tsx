@@ -32,10 +32,22 @@ interface SuggestedProduct {
 // The system currently returns a single product in `content`; it is expected to
 // return the top 3 as an array later. Handle both.
 function normalizeContent(json: unknown): SuggestedProduct[] {
-  const content = (json as { content?: unknown })?.content;
-  const list = Array.isArray(content) ? content : content ? [content] : [];
-  return list.filter((p): p is SuggestedProduct => !!p && typeof p === 'object' && 'url' in p && 'title' in p);
+  const raw = Array.isArray(json)
+    ? json
+    : (json as { content?: unknown })?.content;
+
+  const list = Array.isArray(raw) ? raw : raw ? [raw] : [];
+  return list.filter(
+    (p): p is SuggestedProduct =>
+      !!p &&
+      typeof p === 'object' &&
+      'url' in p &&
+      typeof p.url === 'string' &&
+      'title' in p &&
+      typeof p.title === 'string'
+  );
 }
+
 
 function parsePrice(price: string | null): number {
   const n = parseFloat((price ?? '').replace(/[^0-9.]/g, ''));

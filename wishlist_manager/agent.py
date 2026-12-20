@@ -73,7 +73,7 @@ agent = Agent(
 def search_items(query: str):
     try:
         response = agent(query)
-        return {'content' : parse_llm_json(response.to_dict().get("message")['content'][0]['text'])} #type: ignore
+        return parse_llm_json(response.to_dict().get("message")['content'][0]['text']) #type: ignore
     except Exception as e:
         return {"error": str(e)}
     
